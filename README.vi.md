@@ -37,10 +37,14 @@ nên phát triển local, kiểm thử và publish hoạt động giống hệt 
 ## Yêu cầu
 
 - Node.js 20 trở lên và Cogover Dev CLI 0.20 trở lên (`npm install --global @cogover/dev-cli`); từ 0.22
-  thì `cogover-dev publish` in Load profile.
+  thì `cogover-dev publish` in Load profile, từ 0.23 thì liệt kê các chỗ của từng cảnh báo Runtime V2 và có
+  thêm `cogover-dev run --runtime-v2`.
 - Workspace có Runtime hỗ trợ `router.route()` (`@cogover/sdk` 0.18.0): mọi nhóm sample được gắn bằng
   hàm này, và Workspace build project bằng SDK của chính Runtime của nó, nên publish lên Workspace chưa
   hỗ trợ sẽ thất bại.
+- Với các sample `28-formatting` và `21-notifications/order-approval.ts`, Workspace có Runtime hỗ trợ
+  `@cogover/sdk` 0.19.0 (`formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `compareVietnamese`,
+  `sortVietnamese`); publish lên Workspace cũ hơn sẽ thất bại với lỗi biên dịch nêu tên hàm.
 - TypeScript 5.0 trở lên, phiên bản mà `@cogover/sdk` 0.13 yêu cầu; `npm install` cài sẵn phiên bản phù hợp.
 - Một Workspace Cogover mà bạn có quyền tạo Object và tạo Project Custom Backend Module.
 - Project key để tạo Development Session khi phát triển local, và Workspace API key nếu publish.
@@ -307,6 +311,13 @@ Các bảng dưới đây được sinh từ catalog bằng `npm run catalog -- 
 | `GET /limits/usage` | [23-limits/usage.ts](src/samples/23-limits/usage.ts) | `limits`, `LimitsApi`, `LimitUsage`, `LimitCounter`, `ScriptContext.limits` | Read limits.usage() (capability calls, local calls, records read and written, time) before and after two calls. |
 | `POST /limits/hand-off` | [23-limits/hand-off.ts](src/samples/23-limits/hand-off.ts) | `limits`, `LimitUsage.recordsRead`, `LimitCounter.remaining`, `RateLimitError.details.budget`, `jobs.enqueue` | Page through records while limits.usage() allows, then enqueue a job with the cursor; report a budget RateLimitError. |
 
+### 28-formatting
+
+| Route | File | SDK API | Tóm tắt |
+|---|---|---|---|
+| `GET /formatting/format` | [28-formatting/format.ts](src/samples/28-formatting/format.ts) | `formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `VIETNAM_OFFSET_MINUTES`, `NumberLocale` | Format a number, VND, USD and a date in GMT+7 without Intl (?value=1234567.891&locale=vi\|en). |
+| `GET /formatting/sort` | [28-formatting/sort.ts](src/samples/28-formatting/sort.ts) | `sortVietnamese`, `compareVietnamese` | Sort Vietnamese names with sortVietnamese and compareVietnamese instead of localeCompare. |
+
 ### Route cho Custom Module Action
 
 | Route | File | SDK API | Tóm tắt |
@@ -365,7 +376,7 @@ Các bảng dưới đây được sinh từ catalog bằng `npm run catalog -- 
 | `sample_score_customer` | Sample: score customer | Process, AI Agent | read | [score-customer.ts](src/actions/score-customer.ts) |
 | `sample_set_order_status` | Sample: set order status | Process, AI Agent | write | [set-order-status.ts](src/actions/set-order-status.ts) |
 
-Tổng cộng: 103 route, 4 record trigger, 5 background job và 2 Custom Module Action.
+Tổng cộng: 105 route, 4 record trigger, 5 background job và 2 Custom Module Action.
 <!-- catalog:end -->
 
 ## Đọc record
@@ -578,7 +589,8 @@ chưa hỗ trợ `router.route()` sẽ thất bại.
 
 ## Giữ module nạp nhanh
 
-Mỗi lần thực thi đều nạp code của module. Khi publish một version, Cogover dựng thêm các module nhỏ gọi
+Trên runtime trước, mỗi lần thực thi đều nạp code của module; Runtime V2 chỉ nạp một lần khi version được
+chuẩn bị. Khi publish một version, Cogover dựng thêm các module nhỏ gọi
 là phần (part), mỗi phần chỉ chứa code mà một trigger, job, action hay một nhóm route cần, và đo thời gian
 nạp. Bố cục của repository này theo đúng mục "Keep the module fast to load" của
 [hướng dẫn sử dụng @cogover/sdk](https://www.npmjs.com/package/@cogover/sdk) (cũng có trong

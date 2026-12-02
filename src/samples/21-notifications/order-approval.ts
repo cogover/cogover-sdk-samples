@@ -1,4 +1,4 @@
-import { NotFoundError, ValidationError } from "@cogover/sdk";
+import { NotFoundError, ValidationError, formatNumber } from "@cogover/sdk";
 import type { NotificationLink, NotificationLinkTarget, NotificationMessage, NotificationSender } from "@cogover/sdk";
 import type { SampleHandler, SampleInfo } from "../../sample.js";
 
@@ -10,7 +10,7 @@ interface Input {
 }
 
 const money = (value: number | null | undefined): string =>
-    value === null || value === undefined ? "no total" : value.toLocaleString("en-US");
+    value === null || value === undefined ? "no total" : formatNumber(value, "en");
 
 /**
  * Asks approvers to review an order. The notification shows the caller as sender, opens the order page

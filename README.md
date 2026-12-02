@@ -38,10 +38,14 @@ so local development, testing and publishing work exactly as in the starter. It 
 ## Requirements
 
 - Node.js 20 or later and the Cogover Dev CLI 0.20 or later (`npm install --global @cogover/dev-cli`);
-  0.22 or later prints the Load profile after `cogover-dev publish`.
+  0.22 or later prints the Load profile after `cogover-dev publish`, and 0.23 or later lists the places of
+  each Runtime V2 warning and adds `cogover-dev run --runtime-v2`.
 - A Workspace whose Runtime supports `router.route()` (`@cogover/sdk` 0.18.0): every group of samples is
   mounted with it, and a Workspace builds the project with the SDK of its own Runtime, so publishing to a
   Workspace that does not support it yet fails.
+- For the `28-formatting` samples and `21-notifications/order-approval.ts`, a Workspace whose Runtime supports
+  `@cogover/sdk` 0.19.0 (`formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `compareVietnamese`,
+  `sortVietnamese`); publishing to an older one fails with a compile error that names the function.
 - TypeScript 5.0 or later, which `@cogover/sdk` 0.13 needs; `npm install` installs a suitable version.
 - A Cogover Workspace where you can create Objects and a Custom Backend Module Project.
 - A Project key for local Development Sessions, and a Workspace API key if you publish.
@@ -309,6 +313,13 @@ The tables are generated from the catalog by `npm run catalog -- --write`.
 | `GET /limits/usage` | [23-limits/usage.ts](src/samples/23-limits/usage.ts) | `limits`, `LimitsApi`, `LimitUsage`, `LimitCounter`, `ScriptContext.limits` | Read limits.usage() (capability calls, local calls, records read and written, time) before and after two calls. |
 | `POST /limits/hand-off` | [23-limits/hand-off.ts](src/samples/23-limits/hand-off.ts) | `limits`, `LimitUsage.recordsRead`, `LimitCounter.remaining`, `RateLimitError.details.budget`, `jobs.enqueue` | Page through records while limits.usage() allows, then enqueue a job with the cursor; report a budget RateLimitError. |
 
+### 28-formatting
+
+| Route | File | SDK APIs | Summary |
+|---|---|---|---|
+| `GET /formatting/format` | [28-formatting/format.ts](src/samples/28-formatting/format.ts) | `formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `VIETNAM_OFFSET_MINUTES`, `NumberLocale` | Format a number, VND, USD and a date in GMT+7 without Intl (?value=1234567.891&locale=vi\|en). |
+| `GET /formatting/sort` | [28-formatting/sort.ts](src/samples/28-formatting/sort.ts) | `sortVietnamese`, `compareVietnamese` | Sort Vietnamese names with sortVietnamese and compareVietnamese instead of localeCompare. |
+
 ### Custom Module Action routes
 
 | Route | File | SDK APIs | Summary |
@@ -367,7 +378,7 @@ The tables are generated from the catalog by `npm run catalog -- --write`.
 | `sample_score_customer` | Sample: score customer | Process, AI Agent | read | [score-customer.ts](src/actions/score-customer.ts) |
 | `sample_set_order_status` | Sample: set order status | Process, AI Agent | write | [set-order-status.ts](src/actions/set-order-status.ts) |
 
-Total: 103 routes, 4 record triggers, 5 background jobs and 2 Custom Module Actions.
+Total: 105 routes, 4 record triggers, 5 background jobs and 2 Custom Module Actions.
 <!-- catalog:end -->
 
 ## Reading records
@@ -585,7 +596,8 @@ to a Workspace that does not support `router.route()` yet fails.
 
 ## Keep the module fast to load
 
-Every invocation loads the module code it runs. When a version is published, Cogover also builds smaller
+On the previous runtime every invocation loads the module code it runs; Runtime V2 loads it once when the
+version is prepared. When a version is published, Cogover also builds smaller
 modules, called parts, that hold only the code one trigger, job, action or group of routes needs, and
 measures them. The layout of this repository is the one the
 [@cogover/sdk usage guide](https://www.npmjs.com/package/@cogover/sdk) (also installed as
