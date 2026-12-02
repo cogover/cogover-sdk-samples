@@ -115,6 +115,7 @@ import limitsUsage from "./23-limits/usage.js";
 import limitsHandOff from "./23-limits/hand-off.js";
 import formattingFormat from "./28-formatting/format.js";
 import formattingSort from "./28-formatting/sort.js";
+import formattingTimeZones from "./28-formatting/time-zones.js";
 
 import actionsManifests from "./24-actions/manifests.js";
 import actionsSchemaBuilder from "./24-actions/schema-builder.js";
@@ -255,6 +256,7 @@ export const samples: readonly SampleInfo[] = [
 
     formattingFormat,
     formattingSort,
+    formattingTimeZones,
 
     actionsManifests,
     actionsSchemaBuilder,

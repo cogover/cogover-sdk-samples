@@ -45,6 +45,10 @@ nên phát triển local, kiểm thử và publish hoạt động giống hệt 
 - Với các sample `28-formatting` và `21-notifications/order-approval.ts`, Workspace có Runtime hỗ trợ
   `@cogover/sdk` 0.19.0 (`formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `compareVietnamese`,
   `sortVietnamese`); publish lên Workspace cũ hơn sẽ thất bại với lỗi biên dịch nêu tên hàm.
+- Với `28-formatting/time-zones.ts`, Workspace có Runtime hỗ trợ `@cogover/sdk` 0.20.0 (các hàm múi giờ
+  `formatInTimeZone`, `toZonedParts`, `fromZonedParts`, ...). Cả repository là một project nên chỉ publish được lên
+  Workspace như vậy; với Workspace cũ hơn, hãy bỏ sample đó khỏi `src/routers/formatting.ts` và
+  `src/samples/index.ts`.
 - TypeScript 5.0 trở lên, phiên bản mà `@cogover/sdk` 0.13 yêu cầu; `npm install` cài sẵn phiên bản phù hợp.
 - Một Workspace Cogover mà bạn có quyền tạo Object và tạo Project Custom Backend Module.
 - Project key để tạo Development Session khi phát triển local, và Workspace API key nếu publish.
@@ -317,6 +321,7 @@ Các bảng dưới đây được sinh từ catalog bằng `npm run catalog -- 
 |---|---|---|---|
 | `GET /formatting/format` | [28-formatting/format.ts](src/samples/28-formatting/format.ts) | `formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `VIETNAM_OFFSET_MINUTES`, `NumberLocale` | Format a number, VND, USD and a date in GMT+7 without Intl (?value=1234567.891&locale=vi\|en). |
 | `GET /formatting/sort` | [28-formatting/sort.ts](src/samples/28-formatting/sort.ts) | `sortVietnamese`, `compareVietnamese` | Sort Vietnamese names with sortVietnamese and compareVietnamese instead of localeCompare. |
+| `GET /formatting/time-zone` | [28-formatting/time-zones.ts](src/samples/28-formatting/time-zones.ts) | `TIME_ZONE_DATA_VERSION`, `isSupportedTimeZone`, `supportedTimeZones`, `timeZoneOffsetMinutes`, `toZonedParts`, `resolveZonedParts`, `fromZonedParts`, `formatInTimeZone`, `ZonedDisambiguation`, `ZonedPartsInput`, `ZonedParts`, `ZonedResolution`, `FromZonedPartsOptions` | Show an instant, a start of day and a wall-clock time in an IANA time zone without Intl (?zone=America/New_York&date=2026-03-08&time=02:30&disambiguation=compatible). |
 
 ### Route cho Custom Module Action
 
@@ -376,7 +381,7 @@ Các bảng dưới đây được sinh từ catalog bằng `npm run catalog -- 
 | `sample_score_customer` | Sample: score customer | Process, AI Agent | read | [score-customer.ts](src/actions/score-customer.ts) |
 | `sample_set_order_status` | Sample: set order status | Process, AI Agent | write | [set-order-status.ts](src/actions/set-order-status.ts) |
 
-Tổng cộng: 105 route, 4 record trigger, 5 background job và 2 Custom Module Action.
+Tổng cộng: 106 route, 4 record trigger, 5 background job và 2 Custom Module Action.
 <!-- catalog:end -->
 
 ## Đọc record

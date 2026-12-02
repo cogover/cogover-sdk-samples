@@ -174,6 +174,39 @@ describe("routes that need no Development Session", () => {
         assert.ok((inputVsBody.inputKeys as string[]).includes("orderId"));
     });
 
+    test("time-zone sample: an instant, a start of day and a wall-clock time in a zone", async () => {
+        const gap = await json(await fetch(`${base}/formatting/time-zone?zone=America/New_York&date=2026-03-08&time=02:30`));
+        assert.equal(gap.tzdata, "2026e");
+        assert.deepEqual(gap.now, {
+            text: "29/05/2026 03:05:09",
+            likeToLocaleStringEnUs: "5/29/2026, 3:05:09 AM",
+            weekday: 5,
+            offsetMinutes: -240,
+            parts: { year: 2026, month: 5, day: 29, hour: 3, minute: 5, second: 9, millisecond: 0, weekday: 5, offsetMinutes: -240 },
+        });
+        assert.deepEqual(gap.startOfDay, { instant: "2026-03-08T05:00:00.000Z", text: "08/03/2026 00:00" });
+        assert.deepEqual(gap.wallClock, {
+            kind: "gap", earlier: "2026-03-08T06:30:00.000Z", later: "2026-03-08T07:30:00.000Z",
+            disambiguation: "compatible", instant: "2026-03-08T07:30:00.000Z", text: "08/03/2026 03:30", rejected: null,
+        });
+
+        const rejected = await json(await fetch(`${base}/formatting/time-zone?date=2026-03-08&time=02:30&disambiguation=reject`));
+        assert.equal((rejected.wallClock as Record<string, unknown>).rejected, "The local time does not exist in America/New_York");
+
+        const overlap = await json(await fetch(`${base}/formatting/time-zone?zone=Australia/Lord_Howe&date=2026-04-05&time=01:45&disambiguation=later`));
+        assert.equal((overlap.now as Record<string, unknown>).offsetMinutes, 630);
+        assert.deepEqual(overlap.wallClock, {
+            kind: "overlap", earlier: "2026-04-04T14:45:00.000Z", later: "2026-04-04T15:15:00.000Z",
+            disambiguation: "later", instant: "2026-04-04T15:15:00.000Z", text: "05/04/2026 01:45", rejected: null,
+        });
+
+        for (const query of ["zone=Mars/Base", "date=2026-02-30", "time=2:30", "disambiguation=nearest"]) {
+            const response = await fetch(`${base}/formatting/time-zone?${query}`);
+            assert.equal(response.status, 400, `${query} should answer 400`);
+            assert.equal((await json(response)).code, "VALIDATION_ERROR");
+        }
+    });
+
     test("response samples", async () => {
         const created = await post("/response/json", {});
         assert.equal(created.status, 201);
