@@ -46,6 +46,10 @@ so local development, testing and publishing work exactly as in the starter. It 
 - For the `28-formatting` samples and `21-notifications/order-approval.ts`, a Workspace whose Runtime supports
   `@cogover/sdk` 0.19.0 (`formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `compareVietnamese`,
   `sortVietnamese`); publishing to an older one fails with a compile error that names the function.
+- For `28-formatting/time-zones.ts`, a Workspace whose Runtime supports `@cogover/sdk` 0.20.0 (the time-zone
+  functions `formatInTimeZone`, `toZonedParts`, `fromZonedParts`, ...). The repository is one project, so it
+  publishes only to such a Workspace; on an older one, remove that sample from `src/routers/formatting.ts` and
+  `src/samples/index.ts`.
 - TypeScript 5.0 or later, which `@cogover/sdk` 0.13 needs; `npm install` installs a suitable version.
 - A Cogover Workspace where you can create Objects and a Custom Backend Module Project.
 - A Project key for local Development Sessions, and a Workspace API key if you publish.
@@ -319,6 +323,7 @@ The tables are generated from the catalog by `npm run catalog -- --write`.
 |---|---|---|---|
 | `GET /formatting/format` | [28-formatting/format.ts](src/samples/28-formatting/format.ts) | `formatNumber`, `formatVnd`, `formatUsd`, `formatDate`, `VIETNAM_OFFSET_MINUTES`, `NumberLocale` | Format a number, VND, USD and a date in GMT+7 without Intl (?value=1234567.891&locale=vi\|en). |
 | `GET /formatting/sort` | [28-formatting/sort.ts](src/samples/28-formatting/sort.ts) | `sortVietnamese`, `compareVietnamese` | Sort Vietnamese names with sortVietnamese and compareVietnamese instead of localeCompare. |
+| `GET /formatting/time-zone` | [28-formatting/time-zones.ts](src/samples/28-formatting/time-zones.ts) | `TIME_ZONE_DATA_VERSION`, `isSupportedTimeZone`, `supportedTimeZones`, `timeZoneOffsetMinutes`, `toZonedParts`, `resolveZonedParts`, `fromZonedParts`, `formatInTimeZone`, `ZonedDisambiguation`, `ZonedPartsInput`, `ZonedParts`, `ZonedResolution`, `FromZonedPartsOptions` | Show an instant, a start of day and a wall-clock time in an IANA time zone without Intl (?zone=America/New_York&date=2026-03-08&time=02:30&disambiguation=compatible). |
 
 ### Custom Module Action routes
 
@@ -378,7 +383,7 @@ The tables are generated from the catalog by `npm run catalog -- --write`.
 | `sample_score_customer` | Sample: score customer | Process, AI Agent | read | [score-customer.ts](src/actions/score-customer.ts) |
 | `sample_set_order_status` | Sample: set order status | Process, AI Agent | write | [set-order-status.ts](src/actions/set-order-status.ts) |
 
-Total: 105 routes, 4 record triggers, 5 background jobs and 2 Custom Module Actions.
+Total: 106 routes, 4 record triggers, 5 background jobs and 2 Custom Module Actions.
 <!-- catalog:end -->
 
 ## Reading records
